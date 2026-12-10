@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useConexionStore } from '@/stores/conexion'
+import router from '@/router'
 import BotonCircular from '@/components/BotonCircular.vue'
 import BotonCircularIcono from '@/components/BotonCircularIcono.vue'
 import AnimacionPuntos from '@/components/AnimacionPuntos.vue'
@@ -54,9 +55,11 @@ const tiempoFormateado = computed(() => {
 let ro: ResizeObserver | null = null
 
 onMounted(() => {
-  // Si codigoAulaActual está vacío es una recarga de página: restaurar sesión.
+  // Sin sesión viva en memoria (p. ej. recarga directa de /turno): volver a la
+  // pantalla inicial, que restaura código y nombre guardados.
   if (!store.codigoAulaActual) {
-    store.reconectar()
+    router.push('/')
+    return
   }
 
   ro = new ResizeObserver((entries) => {
