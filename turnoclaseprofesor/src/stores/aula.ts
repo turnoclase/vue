@@ -204,7 +204,6 @@ export const useAulaStore = defineStore('aula', () => {
         timestamp: serverTimestamp(),
         pin,
         espera: 5,
-        etiqueta: '',
       })
 
       numAulas.value++
@@ -296,7 +295,6 @@ export const useAulaStore = defineStore('aula', () => {
         timestamp: serverTimestamp(),
         pin: randomPin(),
         espera: 5,
-        etiqueta: '',
       })
       numAulas.value++
     } catch {
