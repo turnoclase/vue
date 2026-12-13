@@ -4,7 +4,17 @@ import { useAulaStore } from '@/stores/aula'
 
 const { t } = useI18n()
 const store = useAulaStore()
-const emit = defineEmits<{ cerrar: [] }>()
+
+// El botón Editar/Hecho del panel gobierna la visibilidad de los botones de
+// borrar. El offcanvas (pantalla completa) no ofrece ese botón, así que por
+// defecto se muestran (modo edición inactivo).
+const props = withDefaults(defineProps<{
+  modoEdicion?: boolean
+}>(), {
+  modoEdicion: true,
+})
+
+defineEmits<{ cerrar: [] }>()
 
 async function vaciar() {
   if (window.confirm(t('accion_eliminara_alumnos'))) {
@@ -53,8 +63,9 @@ async function vaciar() {
           <!-- Nombre -->
           <span class="flex-grow-1">{{ alumno.nombre }}</span>
 
-          <!-- Botón eliminar -->
+          <!-- Botón eliminar (solo en modo edición) -->
           <button
+            v-if="props.modoEdicion"
             type="button"
             class="btn btn-sm btn-link p-0"
             style="color: var(--rojo);"

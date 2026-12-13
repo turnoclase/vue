@@ -10,6 +10,7 @@ import DialogoConexion from '@/components/DialogoConexion.vue'
 import DialogoEtiqueta from '@/components/DialogoEtiqueta.vue'
 import DialogoTiempoEspera from '@/components/DialogoTiempoEspera.vue'
 import ListaColaAlumnos from '@/components/ListaColaAlumnos.vue'
+import ColaPanel from '@/components/ColaPanel.vue'
 import IconFlecha from '@/components/icons/IconFlecha.vue'
 import IconRecargar from '@/components/icons/IconRecargar.vue'
 import IconPersona from '@/components/icons/IconPersona.vue'
@@ -22,9 +23,17 @@ const containerRef = ref<HTMLDivElement | null>(null)
 const ancho = ref(0)
 const alto = ref(0)
 
-const tamanoCirculo = computed(() => Math.min(ancho.value, alto.value) * 0.70)
-const centroX = computed(() => ancho.value / 2 + 8)
-const centroY = computed(() => alto.value / 2 - 12)
+// Cuando la proporción del contenedor es horizontal, la pantalla se parte 50/50:
+// el panel izquierdo (cola de espera) cruza todo el alto y el círculo se centra
+// en la mitad derecha, con un divisor de 1px centrado en la bisagra.
+const modoDividido = computed(() => ancho.value >= alto.value)
+const paneX = computed(() => (modoDividido.value ? ancho.value / 2 : 0))
+const paneAncho = computed(() => (modoDividido.value ? ancho.value / 2 : ancho.value))
+const paneAlto = computed(() => alto.value)
+
+const tamanoCirculo = computed(() => Math.min(paneAncho.value, paneAlto.value) * 0.70)
+const centroX = computed(() => paneX.value + paneAncho.value / 2 + 8)
+const centroY = computed(() => paneAlto.value / 2 - 12)
 const radio = computed(() => tamanoCirculo.value / 2)
 
 function posicionEnBorde(angulo: number) {
@@ -176,6 +185,14 @@ onUnmounted(() => {
 <template>
   <div ref="containerRef" class="pantalla-completa">
 
+    <!-- ── Panel izquierdo (cola de espera) en modo dividido ───────────── -->
+    <template v-if="modoDividido">
+      <div class="panel-izquierdo">
+        <ColaPanel />
+      </div>
+      <div class="divisor" />
+    </template>
+
     <!-- ── Círculo principal (amarillo) ─────────────────────────────────── -->
     <div
       class="circulo-principal"
@@ -256,13 +273,14 @@ onUnmounted(() => {
       />
     </div>
 
-    <!-- ── Botón cola (30°) ──────────────────────────────────────────────── -->
+    <!-- ── Botón cola (30°): visible pero inactivo en modo dividido ────── -->
     <div :style="estiloBoton(posCola)">
       <BotonCircular
         :titulo="String(store.enCola)"
         color-fondo="var(--rojo)"
         color-texto="white"
         :tamanyo="BOTON"
+        :disabled="modoDividido"
         @click="mostrarListaCola = true"
       />
     </div>
@@ -403,6 +421,28 @@ onUnmounted(() => {
   inset: 0;
   background: white;
   overflow: hidden;
+}
+
+/* ── Modo dividido: panel izquierdo + divisor ─────────────────── */
+.panel-izquierdo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: white;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+.divisor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: 2;
 }
 
 /* ── Círculo ─────────────────────────────────────────────────── */
