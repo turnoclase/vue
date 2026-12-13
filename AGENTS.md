@@ -73,6 +73,11 @@ registrar en Firebase Console → App Check.
 ## Diseño de UI — patrón común
 
 - Círculo central con ResizeObserver; botones circulares colocados en el borde mediante trigonometría.
+- **Modo dividido** (proporción horizontal del contenedor, `ancho >= alto`): la pantalla se parte 50/50.
+  El panel izquierdo cruza todo el alto (alumno: histórico de aulas; profesor: cola de espera) y el círculo se
+  centra en la mitad derecha, con un divisor de 1px centrado en la bisagra. En vertical la pantalla es de tamaño
+  completo y el histórico/cola se accede por offcanvas. El tamaño del círculo sigue siendo
+  `0.70 × min(pane)` con el offset `(8, -12)` aplicado al pane.
 - Iconos SVG propios: `IconFlecha`, `IconEquis`, `IconRecargar`, `IconPersona`.
 - Variables CSS `--azul`/`--rojo`/`--amarillo`/`--gris`. Alumno: círculo gris. Profesor: círculo amarillo.
 - La app del profesor soporta navegación entre aulas con gesto de arrastre (touch y ratón).
