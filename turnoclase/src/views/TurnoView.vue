@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useConexionStore } from '@/stores/conexion'
+import { useLayoutCirculo } from '@/composables/useLayoutCirculo'
 import router from '@/router'
 import BotonCircular from '@/components/BotonCircular.vue'
 import BotonCircularIcono from '@/components/BotonCircularIcono.vue'
@@ -9,26 +10,19 @@ import AnimacionPuntos from '@/components/AnimacionPuntos.vue'
 import IconEquis from '@/components/icons/IconEquis.vue'
 import IconRecargar from '@/components/icons/IconRecargar.vue'
 import IconPersona from '@/components/icons/IconPersona.vue'
+import HistoricoPanel from '@/components/HistoricoPanel.vue'
 
 const { t } = useI18n()
 const store = useConexionStore()
 
 const containerRef = ref<HTMLDivElement | null>(null)
-const ancho = ref(0)
-const alto = ref(0)
-
-const tamanoCirculo = computed(() => Math.min(ancho.value, alto.value) * 0.7)
-const centroX = computed(() => ancho.value / 2 + 8)
-const centroY = computed(() => alto.value / 2 - 12)
-const radio = computed(() => tamanoCirculo.value / 2)
-
-function posicionEnBorde(angulo: number) {
-  const rad = ((angulo - 90) * Math.PI) / 180
-  return {
-    x: centroX.value + radio.value * Math.cos(rad),
-    y: centroY.value + radio.value * Math.sin(rad),
-  }
-}
+const {
+  modoDividido,
+  tamanoCirculo,
+  centroX,
+  centroY,
+  posicionEnBorde,
+} = useLayoutCirculo(containerRef)
 
 const posCodigo = computed(() => posicionEnBorde(30))
 const posCancelar = computed(() => posicionEnBorde(-60))
@@ -52,38 +46,29 @@ const tiempoFormateado = computed(() => {
   return `${m}:${s}`
 })
 
-let ro: ResizeObserver | null = null
-
 onMounted(() => {
   // Sin sesión viva en memoria (p. ej. recarga directa de /turno): volver a la
   // pantalla inicial, que restaura código y nombre guardados.
   if (!store.codigoAulaActual) {
     router.push('/')
-    return
-  }
-
-  ro = new ResizeObserver((entries) => {
-    const entry = entries[0]
-    if (!entry) return
-    const rect = entry.contentRect
-    ancho.value = rect.width
-    alto.value = rect.height
-  })
-  if (containerRef.value) {
-    ro.observe(containerRef.value)
-    const rect = containerRef.value.getBoundingClientRect()
-    ancho.value = rect.width
-    alto.value = rect.height
   }
 })
 
 onUnmounted(() => {
-  ro?.disconnect()
+  // El composable useLayoutCirculo se encarga de desconectar el ResizeObserver.
 })
 </script>
 
 <template>
   <div ref="containerRef" class="pantalla-completa">
+    <!-- Panel izquierdo (histórico) en modo dividido -->
+    <template v-if="modoDividido">
+      <div class="panel-izquierdo">
+        <HistoricoPanel @seleccionar="store.cambiarDeAula" />
+      </div>
+      <div class="divisor" />
+    </template>
+
     <!-- Círculo gris principal -->
     <div
       class="circulo-principal"
@@ -194,6 +179,28 @@ onUnmounted(() => {
   inset: 0;
   background: white;
   overflow: hidden;
+}
+
+/* ── Modo dividido: panel izquierdo + divisor ─────────────────── */
+.panel-izquierdo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: white;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+.divisor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: 2;
 }
 
 .circulo-principal {

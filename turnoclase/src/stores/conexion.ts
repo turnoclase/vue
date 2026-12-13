@@ -452,6 +452,14 @@ export const useConexionStore = defineStore('conexion', () => {
 
   // ── abandonarCola ──────────────────────────────────────────────────────────
   async function abandonarCola() {
+    await eliminarPosicionActual()
+    router.push('/')
+  }
+
+  // ── eliminarPosicionActual ────────────────────────────────────────────────
+  // Borra la posición del alumno en la cola del aula actual (best-effort, sin
+  // navegar). A diferencia de abandonarCola(), no redirige a la pantalla inicial.
+  async function eliminarPosicionActual() {
     if (refPosicion) {
       try {
         await deleteDoc(refPosicion)
@@ -460,7 +468,6 @@ export const useConexionStore = defineStore('conexion', () => {
       }
       refPosicion = null
     }
-    router.push('/')
   }
 
   // ── Public actions ─────────────────────────────────────────────────────────
@@ -536,6 +543,46 @@ export const useConexionStore = defineStore('conexion', () => {
     })
   }
 
+  // Cambia a otra aula desde el histórico de la pantalla de turno: desconecta la
+  // sesión actual, borra su posición en la cola y solicita turno en la aula nueva,
+  // sin salir de la pantalla de turno. Tocar el aula actual no hace nada.
+  async function cambiarDeAula(nuevoCodigo: string) {
+    const codigo = nuevoCodigo.toUpperCase()
+    if (codigo === codigoAulaActual.value) return
+
+    desconectarListeners()
+    await eliminarPosicionActual()
+
+    const nombre = nombreEfectivo.value
+
+    codigoAula.value = codigo
+    localStorage.setItem(LS_CODIGO, codigo)
+    codigoAulaActual.value = codigo
+
+    pedirTurno = true
+    atendido = false
+    encolando = false
+    ultimaPeticion = null
+    errorRed.value = false
+    estadoTurno.value = { tipo: 'enCola', posicion: 0 }
+
+    reiniciarCronometro()
+    iniciarCarga()
+
+    try {
+      const resultado: UserCredential = await withTimeout(20, () =>
+        signInAnonymously(auth),
+      )
+      uid = resultado.user.uid
+      await actualizarAlumno(nombre)
+      encolarAlumno(codigo)
+    } catch {
+      errorRed.value = true
+      estadoTurno.value = { tipo: 'error', mensaje: 'Error de conexión' }
+      actualizarUI()
+    }
+  }
+
   function actualizarEtiqueta(id: string, etiqueta: string) {
     historicoAulas.value = historicoAulas.value.map((h) =>
       h.id === id ? { ...h, etiqueta } : h,
@@ -570,6 +617,7 @@ export const useConexionStore = defineStore('conexion', () => {
     cancelar,
     actualizar,
     reintentar,
+    cambiarDeAula,
     actualizarEtiqueta,
     eliminarDelHistorico,
   }

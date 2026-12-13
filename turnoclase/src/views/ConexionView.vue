@@ -1,34 +1,29 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useConexionStore } from '@/stores/conexion'
+import { useLayoutCirculo } from '@/composables/useLayoutCirculo'
 import BotonCircularIcono from '@/components/BotonCircularIcono.vue'
 import IconFlecha from '@/components/icons/IconFlecha.vue'
 import IconPersona from '@/components/icons/IconPersona.vue'
+import HistoricoPanel from '@/components/HistoricoPanel.vue'
 import HistoricoView from '@/views/HistoricoView.vue'
 
 const { t } = useI18n()
 const store = useConexionStore()
 
 const containerRef = ref<HTMLDivElement | null>(null)
-const ancho = ref(0)
-const alto = ref(0)
+const {
+  modoDividido,
+  tamanoCirculo,
+  centroX,
+  centroY,
+  posicionEnBorde,
+} = useLayoutCirculo(containerRef)
+
 const mostrarHistorico = ref(false)
 const codigoRef = ref<HTMLInputElement | null>(null)
 const nombreRef = ref<HTMLInputElement | null>(null)
-
-const tamanoCirculo = computed(() => Math.min(ancho.value, alto.value) * 0.7)
-const centroX = computed(() => ancho.value / 2 + 8)
-const centroY = computed(() => alto.value / 2 - 12)
-const radio = computed(() => tamanoCirculo.value / 2)
-
-function posicionEnBorde(angulo: number) {
-  const rad = ((angulo - 90) * Math.PI) / 180
-  return {
-    x: centroX.value + radio.value * Math.cos(rad),
-    y: centroY.value + radio.value * Math.sin(rad),
-  }
-}
 
 const posFlecha = computed(() => posicionEnBorde(150))
 
@@ -44,27 +39,8 @@ function estiloBoton(pos: { x: number; y: number }) {
   }
 }
 
-let ro: ResizeObserver | null = null
-
 onMounted(() => {
   store.iniciar()
-  ro = new ResizeObserver((entries) => {
-    const entry = entries[0]
-    if (!entry) return
-    const rect = entry.contentRect
-    ancho.value = rect.width
-    alto.value = rect.height
-  })
-  if (containerRef.value) {
-    ro.observe(containerRef.value)
-    const rect = containerRef.value.getBoundingClientRect()
-    ancho.value = rect.width
-    alto.value = rect.height
-  }
-})
-
-onUnmounted(() => {
-  ro?.disconnect()
 })
 
 function onCodigoCambia(e: Event) {
@@ -93,6 +69,14 @@ function seleccionarCodigo(codigo: string) {
 
 <template>
   <div ref="containerRef" class="pantalla-completa" @click.self="(containerRef as HTMLElement | null)?.focus()">
+    <!-- Panel izquierdo (histórico) en modo dividido -->
+    <template v-if="modoDividido">
+      <div class="panel-izquierdo">
+        <HistoricoPanel @seleccionar="seleccionarCodigo" />
+      </div>
+      <div class="divisor" />
+    </template>
+
     <!-- Círculo gris principal -->
     <div
       class="circulo-principal"
@@ -117,7 +101,7 @@ function seleccionarCodigo(codigo: string) {
             <input
               ref="codigoRef"
               class="input-circular"
-              :class="{ 'input-circular--con-boton': store.historicoAulas.length > 0 }"
+              :class="{ 'input-circular--con-boton': store.historicoAulas.length > 0 && !modoDividido }"
               type="text"
               maxlength="5"
               autocomplete="off"
@@ -131,7 +115,7 @@ function seleccionarCodigo(codigo: string) {
               @keydown="onCodigoKeydown"
             />
             <button
-              v-if="store.historicoAulas.length > 0"
+              v-if="store.historicoAulas.length > 0 && !modoDividido"
               class="boton-historico"
               @click.stop="mostrarHistorico = true"
             >
@@ -170,9 +154,9 @@ function seleccionarCodigo(codigo: string) {
       </BotonCircularIcono>
     </div>
 
-    <!-- Histórico offcanvas -->
+    <!-- Histórico offcanvas (solo en vertical) -->
     <HistoricoView
-      v-if="mostrarHistorico"
+      v-if="mostrarHistorico && !modoDividido"
       @cerrar="mostrarHistorico = false"
       @seleccionar="seleccionarCodigo"
     />
@@ -185,6 +169,28 @@ function seleccionarCodigo(codigo: string) {
   inset: 0;
   background: white;
   overflow: hidden;
+}
+
+/* ── Modo dividido: panel izquierdo + divisor ─────────────────── */
+.panel-izquierdo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: white;
+  overflow-y: auto;
+  z-index: 1;
+}
+
+.divisor {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: 2;
 }
 
 .circulo-principal {
