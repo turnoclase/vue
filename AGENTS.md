@@ -58,11 +58,50 @@ npm run type-check   # vue-tsc (vía scripts/vue-tsc.cjs)
 npm run preview      # Previsualizar el build
 ```
 
+## Tests de aplicaciones
+
+### Tests unitarios offline
+
+Desde cada directorio de app. No necesitan red, Firebase ni emuladores:
+
+```bash
+npm test
+```
+
+### Tests auténticos contra Firebase Emulator Suite
+
+**Precondiciones**: dependencias instaladas en ambas apps y en `backend/functions/`, Chromium de Playwright
+instalado (`npx playwright install chromium`) y emuladores arrancados desde `backend/`:
+
+```bash
+firebase emulators:start --only auth,firestore,functions
+```
+
+Para desarrollo local, activar el flag explícito sin modificar `.env` ni apuntar a producción:
+
+```bash
+VITE_USE_EMULATORS=true npm run dev
+```
+
+Los feature tests compilan y arrancan automáticamente un `vite preview` con ese flag (alumno: puerto `4173`;
+profesor: `4174`). Auth usa `9099`, Firestore `8080` y Functions `5001`; App Check usa un proveedor local.
+Ejecutar desde cada directorio de app:
+
+```bash
+npm run test:e2e
+```
+
+### Modo demo y capturas
+
+Las capturas demo aisladas de este cambio se generan en Android/iOS. Vue no tiene un `-demoMode` propio: sus
+tests auténticos usan únicamente los emuladores y no deben emplearse como arnés de capturas.
+
 ## Variables de entorno
 
 Cada app tiene `.env.example` con las variables requeridas. Copiar a `.env` (excluido de git) y
 rellenar valores. En desarrollo, App Check imprime un token de depuración UUID en consola que hay que
-registrar en Firebase Console → App Check.
+registrar en Firebase Console → App Check. `VITE_USE_EMULATORS=false` es el valor por defecto; usar `true`
+solo para la suite local.
 
 ## Firebase App Check
 
