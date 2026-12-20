@@ -1,12 +1,15 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
+import { connectAuthEmulator, getAuth } from 'firebase/auth'
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
+import { connectFunctionsEmulator, getFunctions } from 'firebase/functions'
+import { CustomProvider, initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
+
+const useEmulators = import.meta.env.VITE_USE_EMULATORS === 'true'
 
 // En desarrollo, Firebase App Check genera un token de debug que se muestra
 // en la consola del navegador. Ese token hay que registrarlo en:
 // Firebase Console → App Check → Apps → (tu app web) → Manage debug tokens
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV && !useEmulators) {
   // @ts-ignore
   self.FIREBASE_APPCHECK_DEBUG_TOKEN = true
 }
@@ -24,9 +27,20 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig)
 
 initializeAppCheck(app, {
-  provider: new ReCaptchaV3Provider(import.meta.env.VITE_RECAPTCHA_SITE_KEY),
+  provider: useEmulators
+    ? new CustomProvider({
+        getToken: async () => ({ token: 'emulator', expireTimeMillis: Date.now() + 3_600_000 }),
+      })
+    : new ReCaptchaV3Provider(import.meta.env.VITE_RECAPTCHA_SITE_KEY),
   isTokenAutoRefreshEnabled: true,
 })
 
 export const auth = getAuth(app)
 export const db = getFirestore(app)
+export const functions = getFunctions(app, 'europe-west1')
+
+if (useEmulators) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  connectFunctionsEmulator(functions, '127.0.0.1', 5001)
+}
