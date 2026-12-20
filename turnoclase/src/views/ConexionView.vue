@@ -109,6 +109,7 @@ function seleccionarCodigo(codigo: string) {
               autocapitalize="characters"
               spellcheck="false"
               inputmode="text"
+              data-testid="campo-aula"
               placeholder="BE131"
               :value="store.codigoAula"
               @input="onCodigoCambia"
@@ -133,6 +134,7 @@ function seleccionarCodigo(codigo: string) {
             maxlength="15"
             autocapitalize="words"
             autocomplete="given-name"
+            data-testid="campo-nombre"
             v-model="store.nombreUsuario"
             :placeholder="store.placeholder"
             @keydown="onNombreKeydown"
@@ -144,6 +146,8 @@ function seleccionarCodigo(codigo: string) {
     <!-- Botón flecha (azul, 150°) -->
     <div :style="estiloBoton(posFlecha)" :class="{ 'opacity-40': !store.puedeConectar }">
       <BotonCircularIcono
+        data-testid="boton-conectar"
+        aria-label="Conectar"
         color-fondo="var(--azul)"
         color-icono="white"
         :tamanyo="BOTON"

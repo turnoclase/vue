@@ -298,6 +298,8 @@ onUnmounted(() => {
       </BotonCircularIcono>
       <BotonCircularIcono
         v-else
+        data-testid="boton-siguiente"
+        aria-label="Siguiente"
         color-fondo="var(--azul)"
         color-icono="white"
         :tamanyo="BOTON"
