@@ -9,14 +9,19 @@ test('el profesor crea un aula y atiende a un alumno contra el emulador', async 
   })
   expect(contador.ok()).toBeTruthy()
 
+  await page.addInitScript(() => localStorage.setItem('profesorUid', 'uid-produccion'))
   await page.goto('/')
   const botonCodigo = page.locator('button').filter({ hasText: /^[A-Z0-9]{5}$/ }).first()
   await expect(botonCodigo).toBeVisible({ timeout: 30_000 })
   const codigo = (await botonCodigo.textContent())?.trim() ?? ''
   expect(codigo).toMatch(/^[A-Z0-9]{5}$/)
 
-  const uid = await page.evaluate(() => localStorage.getItem('profesorUid'))
+  const uid = await page.evaluate(() => localStorage.getItem('emulador:profesorUid'))
   expect(uid).not.toBeNull()
+  expect(uid).not.toBe('uid-produccion')
+  expect(await page.evaluate(() => localStorage.getItem('profesorUid'))).toBe('uid-produccion')
+  await page.reload()
+  expect(await page.evaluate(() => localStorage.getItem('emulador:profesorUid'))).toBe(uid)
   let rutaAula = ''
   await expect.poll(async () => {
     const respuesta = await request.get(`${documentos}/profesores/${uid}/aulas`)

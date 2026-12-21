@@ -9,12 +9,15 @@ test('el alumno entra, se encola y muestra su turno contra el emulador', async (
   })
   expect(respuestaAula.ok()).toBeTruthy()
 
+  await page.addInitScript(() => localStorage.setItem('codigoAula', 'PROD1'))
   await page.goto('/')
   await page.getByTestId('campo-aula').fill('ZZ999')
   await page.getByTestId('campo-nombre').fill('Ana')
   await page.getByTestId('boton-conectar').click()
 
   await expect(page.locator('.texto-turno')).toHaveText('¡Es tu turno!', { timeout: 30_000 })
+  expect(await page.evaluate(() => localStorage.getItem('emulador:codigoAula'))).toBe('ZZ999')
+  expect(await page.evaluate(() => localStorage.getItem('codigoAula'))).toBe('PROD1')
   await expect.poll(async () => {
     const respuesta = await request.get(`${aulaUrl}/cola`)
     const datos = await respuesta.json()

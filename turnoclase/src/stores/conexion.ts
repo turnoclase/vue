@@ -26,6 +26,7 @@ import {
 import { auth, db } from '@/firebase'
 import { nombreAleatorio } from '@/composables/nombres'
 import router from '@/router'
+import { claveLocal } from '@/entorno'
 
 export interface AulaHistorico {
   id: string
@@ -49,9 +50,9 @@ function withTimeout<T>(seconds: number, fn: () => Promise<T>): Promise<T> {
   ])
 }
 
-const LS_HISTORICO = 'historicoAulas'
-const LS_CODIGO = 'codigoAula'
-const LS_NOMBRE = 'nombreUsuario'
+const LS_HISTORICO = claveLocal('historicoAulas')
+const LS_CODIGO = claveLocal('codigoAula')
+const LS_NOMBRE = claveLocal('nombreUsuario')
 
 function cargarHistorico(): AulaHistorico[] {
   try {

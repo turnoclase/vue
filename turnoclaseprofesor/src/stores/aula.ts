@@ -23,6 +23,7 @@ import {
 } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
 import { auth, db, functions } from '@/firebase'
+import { claveLocal } from '@/entorno'
 
 export interface AlumnoCola {
   id: string
@@ -30,9 +31,9 @@ export interface AlumnoCola {
   nombre: string
 }
 
-const LS_UID = 'profesorUid'
-const LS_CODIGO_INVITADO = 'codigoAulaConectada'
-const LS_PIN_INVITADO = 'pinConectada'
+const LS_UID = claveLocal('profesorUid')
+const LS_CODIGO_INVITADO = claveLocal('codigoAulaConectada')
+const LS_PIN_INVITADO = claveLocal('pinConectada')
 
 export const useAulaStore = defineStore('aula', () => {
   // ── State ──────────────────────────────────────────────────────────────────
