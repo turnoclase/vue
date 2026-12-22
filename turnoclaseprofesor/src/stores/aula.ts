@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { signInAnonymously } from 'firebase/auth'
+import { signInAnonymously, signOut, type UserCredential } from 'firebase/auth'
 import {
   collection,
   collectionGroup,
@@ -34,6 +34,36 @@ export interface AlumnoCola {
 const LS_UID = claveLocal('profesorUid')
 const LS_CODIGO_INVITADO = claveLocal('codigoAulaConectada')
 const LS_PIN_INVITADO = claveLocal('pinConectada')
+
+function withTimeout<T>(seconds: number, fn: () => Promise<T>): Promise<T> {
+  return Promise.race([
+    fn(),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error('timeout')), seconds * 1000),
+    ),
+  ])
+}
+
+// Firma con sesión anónima y fuerza un ID token fresco. signInAnonymously no
+// renueva la sesión si ya existe una anónima activa (devolviendola tal cual),
+// así que hay que renovar el token explícitamente (mismo patrón que en móvil).
+// Si la renovación falla (p. ej. la sesión guardada pertenece a otra instancia
+// del emulador o a producción), se cierra la sesión y se crea una anónima nueva.
+async function renovarSesion(): Promise<{ resultado: UserCredential; sesionNueva: boolean }> {
+  let resultado = await signInAnonymously(auth)
+  try {
+    await resultado.user.getIdToken(true)
+    return { resultado, sesionNueva: false }
+  } catch (error) {
+    // Solo recrear la sesión si el token de renovación es inválido (p. ej. la
+    // sesión guardada pertenece a otra instancia del emulador). Otros errores
+    // (red, timeout) se propagan sin destruir la sesión guardada.
+    if ((error as { code?: string } | null)?.code !== 'auth/invalid-refresh-token') throw error
+    await signOut(auth)
+    resultado = await signInAnonymously(auth)
+    return { resultado, sesionNueva: true }
+  }
+}
 
 export const useAulaStore = defineStore('aula', () => {
   // ── State ──────────────────────────────────────────────────────────────────
@@ -254,13 +284,16 @@ export const useAulaStore = defineStore('aula', () => {
     iniciarCarga()
 
     try {
-      const resultado = await signInAnonymously(auth)
+      // Hasta 20 s para la renovación de sesión en arranque en frío.
+      const { resultado, sesionNueva } = await withTimeout(20, () => renovarSesion())
       const nuevoUid = resultado.user.uid
 
       const storedUid = localStorage.getItem(LS_UID)
-      if (storedUid && storedUid !== nuevoUid) {
+      if (!sesionNueva && storedUid && storedUid !== nuevoUid) {
+        // Sesión restaurada: conservar el UID guardado para continuar sobre sus aulas.
         uid = storedUid
       } else {
+        // Sesión nueva (o restaurada con el mismo UID): conservar el UID restaurado.
         uid = nuevoUid
         localStorage.setItem(LS_UID, nuevoUid)
       }
@@ -413,12 +446,14 @@ export const useAulaStore = defineStore('aula', () => {
     try {
       // Siempre pasa por signInAnonymously para garantizar un ID token fresco,
       // independientemente de si uid ya existía (mismo patrón que en móvil).
-      const resultado = await signInAnonymously(auth)
+      const { resultado, sesionNueva } = await withTimeout(20, () => renovarSesion())
       const nuevoUid = resultado.user.uid
       const storedUid = localStorage.getItem(LS_UID)
-      if (storedUid && storedUid !== nuevoUid) {
+      if (!sesionNueva && storedUid && storedUid !== nuevoUid) {
+        // Sesión restaurada: conservar el UID guardado para continuar sobre sus aulas.
         uid = storedUid
       } else {
+        // Sesión nueva (o restaurada con el mismo UID): conservar el UID restaurado.
         uid = nuevoUid
         localStorage.setItem(LS_UID, nuevoUid)
       }

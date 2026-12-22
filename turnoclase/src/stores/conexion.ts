@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import {
   signInAnonymously,
+  signOut,
   type UserCredential,
 } from 'firebase/auth'
 import {
@@ -48,6 +49,27 @@ function withTimeout<T>(seconds: number, fn: () => Promise<T>): Promise<T> {
       setTimeout(() => reject(new Error('timeout')), seconds * 1000),
     ),
   ])
+}
+
+// Firma con sesión anónima y fuerza un ID token fresco. signInAnonymously no
+// renueva la sesión si ya existe una anónima activa (devolviendola tal cual),
+// así que hay que renovar el token explícitamente (mismo patrón que en móvil).
+// Si la renovación falla (p. ej. la sesión guardada pertenece a otra instancia
+// del emulador o a producción), se cierra la sesión y se crea una anónima nueva.
+async function renovarSesion(): Promise<{ resultado: UserCredential; sesionNueva: boolean }> {
+  let resultado = await signInAnonymously(auth)
+  try {
+    await resultado.user.getIdToken(true)
+    return { resultado, sesionNueva: false }
+  } catch (error) {
+    // Solo recrear la sesión si el token de renovación es inválido (p. ej. la
+    // sesión guardada pertenece a otra instancia del emulador). Otros errores
+    // (red, timeout) se propagan sin destruir la sesión guardada.
+    if ((error as { code?: string } | null)?.code !== 'auth/invalid-refresh-token') throw error
+    await signOut(auth)
+    resultado = await signInAnonymously(auth)
+    return { resultado, sesionNueva: true }
+  }
 }
 
 const LS_HISTORICO = claveLocal('historicoAulas')
@@ -498,9 +520,7 @@ export const useConexionStore = defineStore('conexion', () => {
     router.push('/turno')
 
     try {
-      const resultado: UserCredential = await withTimeout(20, () =>
-        signInAnonymously(auth),
-      )
+      const { resultado } = await withTimeout(20, () => renovarSesion())
       uid = resultado.user.uid
       await actualizarAlumno(nombre)
       encolarAlumno(codigo)
@@ -535,7 +555,7 @@ export const useConexionStore = defineStore('conexion', () => {
 
     // Siempre pasa por signInAnonymously para garantizar un ID token fresco,
     // independientemente de si uid ya existía (mismo patrón que en móvil).
-    signInAnonymously(auth).then(async (resultado) => {
+    withTimeout(20, () => renovarSesion()).then(async ({ resultado }) => {
       uid = resultado.user.uid
       await actualizarAlumno(nombre)
       pedirTurno = true
@@ -572,9 +592,7 @@ export const useConexionStore = defineStore('conexion', () => {
     iniciarCarga()
 
     try {
-      const resultado: UserCredential = await withTimeout(20, () =>
-        signInAnonymously(auth),
-      )
+      const { resultado } = await withTimeout(20, () => renovarSesion())
       uid = resultado.user.uid
       await actualizarAlumno(nombre)
       encolarAlumno(codigo)

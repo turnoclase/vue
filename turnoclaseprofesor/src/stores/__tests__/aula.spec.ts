@@ -4,6 +4,7 @@ import { useAulaStore } from '@/stores/aula'
 
 const mocks = vi.hoisted(() => ({
   signInAnonymously: vi.fn(),
+  signOut: vi.fn(),
   getDocs: vi.fn(),
   getDoc: vi.fn(),
   addDoc: vi.fn(),
@@ -13,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   nuevoCodigo: vi.fn(),
 }))
 
-vi.mock('firebase/auth', () => ({ signInAnonymously: mocks.signInAnonymously }))
+vi.mock('firebase/auth', () => ({ signInAnonymously: mocks.signInAnonymously, signOut: mocks.signOut }))
 vi.mock('firebase/firestore', () => ({
   collection: vi.fn((...args) => ({ kind: 'collection', args })),
   collectionGroup: vi.fn(),
@@ -45,7 +46,7 @@ describe('store aula', () => {
     const aulaRef = { id: 'aula-1' }
     const posicionRef = { id: 'posicion-1' }
     const alumnoEnCola = { id: posicionRef.id, ref: posicionRef, data: () => ({ alumno: 'alumno-1' }) }
-    mocks.signInAnonymously.mockResolvedValue({ user: { uid: 'profesor-1' } })
+    mocks.signInAnonymously.mockResolvedValue({ user: { uid: 'profesor-1', getIdToken: vi.fn().mockResolvedValue('token') } })
     mocks.nuevoCodigo.mockResolvedValue({ data: { codigo: 'BE131' } })
     mocks.addDoc.mockResolvedValue(aulaRef)
     mocks.setDoc.mockResolvedValue(undefined)
