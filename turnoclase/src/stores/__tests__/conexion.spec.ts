@@ -53,6 +53,16 @@ describe('store conexion', () => {
     expect(JSON.parse(localStorage.getItem('historicoAulas') ?? '[]')).toEqual([])
   })
 
+  it('limpia el aula actual al cancelar la conexión', async () => {
+    const store = useConexionStore()
+    store.codigoAulaActual = 'BE131'
+
+    await store.cancelar()
+
+    expect(store.codigoAulaActual).toBe('')
+    expect(mocks.push).toHaveBeenCalledWith('/')
+  })
+
   it('autentica, registra al alumno y muestra su turno con Firebase mockeado', async () => {
     const aulaRef = { id: 'aula-1' }
     const posicionRef = { id: 'posicion-1' }

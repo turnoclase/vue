@@ -58,6 +58,7 @@ function cancelarEdicion() {
           <!-- Código (badge, seleccionable) -->
           <span
             class="badge rounded-pill historico-codigo"
+            :class="{ 'historico-codigo--activa': aula.codigo === store.codigoAulaActual }"
             @click="seleccionar(aula.codigo)"
           >
             {{ aula.codigo }}
@@ -152,6 +153,15 @@ export default {
   cursor: pointer;
   padding: 6px 12px;
   white-space: nowrap;
+}
+
+.historico-codigo--activa {
+  background: var(--rojo);
+  color: #fff;
+}
+
+.historico-codigo--activa:hover {
+  background: var(--rojo);
 }
 
 .historico-codigo:hover {

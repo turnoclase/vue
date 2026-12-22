@@ -453,6 +453,7 @@ export const useConexionStore = defineStore('conexion', () => {
 
   // ── abandonarCola ──────────────────────────────────────────────────────────
   async function abandonarCola() {
+    codigoAulaActual.value = ''
     await eliminarPosicionActual()
     router.push('/')
   }
