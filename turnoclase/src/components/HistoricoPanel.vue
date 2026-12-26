@@ -131,14 +131,13 @@ export default {
 
 <style scoped>
 .historico-panel {
-  background: white;
   height: 100%;
   overflow-y: auto;
   padding: 20px;
 }
 
 .historico-header {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 12px;
 }
 
@@ -148,7 +147,7 @@ export default {
 }
 
 .historico-item {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .historico-item:last-child {
@@ -180,7 +179,7 @@ export default {
 
 .historico-etiqueta {
   font-size: 15px;
-  color: #333;
+  color: var(--text);
   cursor: pointer;
 }
 
@@ -190,6 +189,6 @@ export default {
 }
 
 .historico-vacio {
-  color: #888;
+  color: var(--text-muted);
 }
 </style>

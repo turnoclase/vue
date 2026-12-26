@@ -171,7 +171,7 @@ function seleccionarCodigo(codigo: string) {
 .pantalla-completa {
   position: fixed;
   inset: 0;
-  background: white;
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -182,7 +182,6 @@ function seleccionarCodigo(codigo: string) {
   top: 0;
   bottom: 0;
   width: 50%;
-  background: white;
   overflow-y: auto;
   z-index: 1;
 }
@@ -193,7 +192,7 @@ function seleccionarCodigo(codigo: string) {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--divisor);
   z-index: 2;
 }
 
