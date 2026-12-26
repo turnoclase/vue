@@ -121,6 +121,26 @@ solo para la suite local.
 - Variables CSS `--azul`/`--rojo`/`--amarillo`/`--gris`. Alumno: círculo gris. Profesor: círculo amarillo.
 - La app del profesor soporta navegación entre aulas con gesto de arrastre (touch y ratón).
 
+### Modo oscuro
+
+Ambas apps (Vue, alumno y profesor) siguen la preferencia `prefers-color-scheme` del sistema —sin selector
+manual—, igual que iOS y Android. Reglas:
+
+- `:root` de `main.scss` define los tokens semánticos (`--bg`, `--surface`, `--text`, `--text-muted`, `--border`,
+  `--hover`, `--divisor`) para el tema claro; el override vive en el media query `(prefers-color-scheme: dark)`
+  (fondo negro `#000000`, superficies `#1a1a1a`, texto claro). No fijar colores del fondo, texto, bordes o hover
+  fuera del círculo con literales: usar los tokens.
+- Incluye además los overrides Bootstrap dentro del media query (`--bs-body-bg`, `--bs-body-color`,
+  `--bs-border-color`, `--bs-secondary-bg`, `--bs-text-muted`, tint de `.btn-close` y `.btn-outline-secondary`,
+  fondo/color de `.form-control`/`.form-select`, borde/fondo de `.list-group-item`).
+- El fondo de pantalla (`.pantalla-completa`) se dibuja con `--bg`; el panel izquierdo se dibuja directamente
+  sobre ese fondo (sin fondo propio); el offcanvas y los modales usan `--surface`; los divisores y separadores
+  usan los tokens de borde/hover (p. ej. `--divisor`).
+- El círculo principal y todo lo dibujado sobre él (botones de marca azul/rojo/amarillo/gris, badges de código
+  y de número, inputs pills, etiquetas, texto del estado) NO cambian en modo oscuro.
+- `:root` define `color-scheme: light dark` y las metas `color-scheme` y `theme-color` (claro `#ffffff`,
+  oscuro `#000000`) en `index.html`.
+
 ## Despliegue en GitHub Pages
 
 El workflow `.github/workflows/deploy-turnoclase.yml` se dispara en cada push a `master` que afecte a
