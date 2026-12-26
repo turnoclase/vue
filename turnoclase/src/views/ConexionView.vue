@@ -210,6 +210,7 @@ function seleccionarCodigo(codigo: string) {
   position: absolute;
   opacity: 0.025;
   pointer-events: none;
+  color: #212529;
 }
 
 .formulario-centro {
@@ -237,6 +238,7 @@ function seleccionarCodigo(codigo: string) {
 }
 
 .input-circular {
+  color: #212529;
   background: white;
   border: none;
   border-radius: 100px;

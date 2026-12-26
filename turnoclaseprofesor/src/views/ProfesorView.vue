@@ -467,6 +467,7 @@ onUnmounted(() => {
   position: absolute;
   opacity: 0.025;
   pointer-events: none;
+  color: #212529;
 }
 
 .contenido-centro {
