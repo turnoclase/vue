@@ -5,9 +5,103 @@
 @import 'bootstrap/scss/bootstrap';
 
 :root {
+  // Colores de marca
   --azul: #1076B9;
   --rojo: #EC4338;
   --amarillo: #FEC52E;
   --gris: #DFE2E6;
+
+  // Tokens semánticos — tema claro
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #333333;
+  --text-muted: #888888;
+  --border: #eeeeee;
+  --hover: #f2f2f2;
+  --divisor: rgba(0, 0, 0, 0.25);
+
+  color-scheme: light;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    // Tokens semánticos — tema oscuro
+    --bg: #000000;
+    --surface: #1a1a1a;
+    --text: #e9e9e9;
+    --text-muted: #adb5bd;
+    --border: #373737;
+    --hover: #2a2a2a;
+    --divisor: rgba(255, 255, 255, 0.25);
+
+    color-scheme: dark;
+  }
+
+  html {
+    background: var(--bg);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+
+    // Overrides de variables de Bootstrap
+    --bs-body-bg: var(--bg);
+    --bs-body-color: var(--text);
+    --bs-border-color: var(--border);
+    --bs-secondary-bg: #212529;
+    --bs-text-muted: var(--text-muted);
+    --bs-secondary-color: var(--text-muted);
+  }
+
+  // Tint de .btn-close en oscuro (icono claro)
+  .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+
+  // Tint de .btn-outline-secondary en oscuro
+  .btn-outline-secondary {
+    --bs-btn-color: #e9e9e9;
+    --bs-btn-border-color: #e9e9e9;
+    --bs-btn-hover-color: #000000;
+    --bs-btn-hover-bg: #e9e9e9;
+    --bs-btn-hover-border-color: #e9e9e9;
+    --bs-btn-active-color: #000000;
+    --bs-btn-active-bg: #e9e9e9;
+    --bs-btn-active-border-color: #e9e9e9;
+    --bs-btn-disabled-color: #6c757d;
+    --bs-btn-disabled-border-color: #3a3a3a;
+  }
+
+  // Fondo y color de .form-control/.form-select en oscuro
+  .form-control,
+  .form-select {
+    color: var(--text);
+    background-color: var(--surface);
+    border-color: var(--border);
+
+    &::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+  }
+
+  .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  }
+
+  // Borde y fondo de .list-group-item en oscuro
+  .list-group-item {
+    background-color: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
+
+  .list-group-item-action {
+    --bs-list-group-action-color: var(--text);
+    --bs-list-group-action-hover-color: var(--text);
+    --bs-list-group-action-hover-bg: var(--hover);
+    --bs-list-group-action-active-color: var(--text);
+    --bs-list-group-action-active-bg: var(--hover);
+  }
+}
