@@ -14,7 +14,7 @@ defineProps<{
       :style="{
         width: `${tamanyo ?? 14}px`,
         height: `${tamanyo ?? 14}px`,
-        backgroundColor: color ?? '#000',
+        backgroundColor: color ?? 'var(--text)',
         animationDelay: `${(i - 1) * 0.18}s`,
       }"
     />

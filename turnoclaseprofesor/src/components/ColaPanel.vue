@@ -37,13 +37,12 @@ const modoEdicion = ref(false)
 
 <style scoped>
 .cola-panel {
-  background: white;
   height: 100%;
   padding: 20px;
 }
 
 .cola-panel-header {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 12px;
   flex-shrink: 0;
 }

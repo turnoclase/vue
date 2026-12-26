@@ -421,7 +421,7 @@ onUnmounted(() => {
 .pantalla-completa {
   position: fixed;
   inset: 0;
-  background: white;
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -432,7 +432,6 @@ onUnmounted(() => {
   top: 0;
   bottom: 0;
   width: 50%;
-  background: white;
   overflow-y: auto;
   z-index: 1;
 }
@@ -443,7 +442,7 @@ onUnmounted(() => {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--divisor);
   z-index: 2;
 }
 
@@ -505,12 +504,12 @@ onUnmounted(() => {
   height: 8px;
   border-radius: 50%;
   background: transparent;
-  border: 2px solid #999;
+  border: 2px solid var(--text-muted);
 }
 
 .page-dot-active {
-  background: #333;
-  border-color: #333;
+  background: var(--text);
+  border-color: var(--text);
 }
 
 /* ── Backdrop ─────────────────────────────────────────────────── */
@@ -527,7 +526,7 @@ onUnmounted(() => {
   bottom: 0;
   left: 0;
   right: 0;
-  background: white;
+  background: var(--surface);
   border-radius: 16px 16px 0 0;
   z-index: 200;
   max-height: 85vh;
@@ -565,7 +564,7 @@ onUnmounted(() => {
 }
 
 .modal-panel__content {
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
   padding: 24px;
   width: 100%;
